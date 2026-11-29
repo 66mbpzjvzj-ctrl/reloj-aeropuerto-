@@ -1,5 +1,5 @@
 /* Salidas — service worker (cache versioned) */
-const CACHE = "salidas-v1";
+const CACHE = "salidas-v2";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -31,6 +31,12 @@ self.addEventListener("activate", function (event) {
       return self.clients.claim();
     })
   );
+});
+
+self.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("fetch", function (event) {

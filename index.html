@@ -34,18 +34,17 @@ html, body {
 body {
   position: fixed;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 38%, #2c2c34 0%, #141418 42%, #070708 78%);
+  background: #111111;
 }
 .stage {
   width: 100%;
   height: 100%;
   height: 100dvh;
   padding:
-    max(env(safe-area-inset-top, 0px), 10px)
-    max(env(safe-area-inset-right, 0px), 10px)
-    max(env(safe-area-inset-bottom, 0px), 10px)
-    max(env(safe-area-inset-left, 0px), 10px);
+    max(env(safe-area-inset-top, 0px), 16px)
+    max(env(safe-area-inset-right, 0px), 14px)
+    max(env(safe-area-inset-bottom, 0px), 16px)
+    max(env(safe-area-inset-left, 0px), 14px);
   perspective: 1250px;
   perspective-origin: 50% 42%;
   display: flex;
@@ -53,137 +52,35 @@ body {
   justify-content: center;
   overflow: hidden;
 }
-.board-frame {
-  width: 92%;
-  height: 93%;
-  max-width: 430px;
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-}
 .board-3d {
   position: relative;
   width: 100%;
   height: 100%;
+  max-width: 100%;
   transform-style: preserve-3d;
-  transform: rotateX(12deg) rotateY(0deg);
+  transform: rotateX(7deg) rotateY(0deg);
   will-change: transform;
   transform-origin: 50% 50%;
 }
-.board-shadow {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 10%;
-  bottom: -10%;
-  background: #000;
-  filter: blur(26px);
-  opacity: 0.62;
-  transform: translateZ(-70px) translateY(28px);
-  border-radius: 18px;
-  pointer-events: none;
-}
-.board-face {
-  --depth: 28px;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform: translateZ(calc(var(--depth) / 2));
-  transform-style: preserve-3d;
-  border-radius: 14px;
-  background:
-    linear-gradient(180deg, #6a6a72 0%, #3e3e44 5%, #2c2c30 14%, #202024 60%, #26262a 100%);
-  padding: 17px 15px 19px;
-  box-shadow:
-    inset 0 2px 0 rgba(255,255,255,0.28),
-    inset 0 -3px 0 rgba(0,0,0,0.62),
-    inset 2px 0 0 rgba(255,255,255,0.10),
-    inset -2px 0 0 rgba(0,0,0,0.5),
-    0 0 0 1px #080808;
-}
-.board-face .glint {
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-  pointer-events: none;
-  z-index: 5;
-  background: linear-gradient(118deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.02) 22%, transparent 48%);
-  mix-blend-mode: soft-light;
-}
-.rivet {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #8a8a90, #3a3a3e 55%, #151516);
-  box-shadow: 0 1px 1px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.25);
-  z-index: 6;
-}
-.rivet.tl { top: 6px; left: 6px; }
-.rivet.tr { top: 6px; right: 6px; }
-.rivet.bl { bottom: 6px; left: 6px; }
-.rivet.br { bottom: 6px; right: 6px; }
-
-/* Extruded thickness of the cabinet */
-.side {
-  position: absolute;
-  pointer-events: none;
-  transform-style: preserve-3d;
-}
-.side-bottom {
-  left: 0; right: 0; height: 28px;
-  bottom: 0;
-  transform-origin: center bottom;
-  transform: translateZ(14px) rotateX(-90deg);
-  background: linear-gradient(to bottom, #3a3a40, #141416 40%, #0a0a0c);
-  border-radius: 0 0 8px 8px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-}
-.side-top {
-  left: 0; right: 0; height: 28px;
-  top: 0;
-  transform-origin: center top;
-  transform: translateZ(14px) rotateX(90deg);
-  background: linear-gradient(to bottom, #7a7a82, #3a3a40);
-}
-.side-left {
-  top: 0; bottom: 0; width: 28px;
-  left: 0;
-  transform-origin: left center;
-  transform: translateZ(14px) rotateY(-90deg);
-  background: linear-gradient(to right, #4a4a50, #161618);
-}
-.side-right {
-  top: 0; bottom: 0; width: 28px;
-  right: 0;
-  transform-origin: right center;
-  transform: translateZ(14px) rotateY(90deg);
-  background: linear-gradient(to left, #2a2a2e, #101012);
-}
-.side-back {
-  inset: 0;
-  transform: translateZ(-14px);
-  background: #0a0a0c;
-  border-radius: 14px;
-}
 
 .screen {
+  --row-gap: clamp(2px, 0.55vw, 4px);
+  --cgap: clamp(3px, 0.8vw, 6px);
   position: relative;
   width: 100%;
   height: 100%;
-  background:
-    linear-gradient(180deg, #0e0e10 0%, #141416 40%, #101012 100%);
-  border-radius: 5px;
-  box-shadow:
-    inset 0 4px 10px rgba(0,0,0,0.72),
-    inset 0 0 0 1px #050506,
-    0 0 0 1px rgba(255,255,255,0.04);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
-  padding: clamp(8px, 1.5vh, 14px) clamp(8px, 2.2vw, 14px) clamp(8px, 1.3vh, 12px);
-  gap: clamp(5px, 1.05vh, 12px);
+  padding: 0;
+  gap: clamp(4px, 1vh, 10px);
   min-height: 0;
-  overflow: hidden;
+  min-width: 0;
+  overflow: visible;
+  transform-style: preserve-3d;
 }
 
 .header {
@@ -221,10 +118,30 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: clamp(3px, 0.8vw, 6px);
+  gap: var(--row-gap);
   flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: visible;
+  padding: 1px 0 5px;
+  box-sizing: border-box;
 }
-.row.clock { gap: clamp(4px, 1vw, 7px); }
+.row.clock {
+  gap: var(--cgap);
+  container-type: inline-size;
+  --clock-tw: min(52px, calc((100cqi - 7 * var(--cgap)) / 6.84));
+  --colon-tw: min(20px, calc(var(--clock-tw) * 0.42));
+}
+#dateRow, #dowRow {
+  container-type: inline-size;
+  --date-tw: min(30px, calc((100cqi - 10 * var(--row-gap)) / 11));
+}
+.info {
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
 .colon-gap { width: clamp(2px, 0.6vw, 6px); }
 
 /* Split-flap tile */
@@ -247,24 +164,24 @@ body {
   transform-style: preserve-3d;
 }
 .tile.clock {
-  --tw: clamp(36px, 11.2vw, 54px);
-  --th: clamp(58px, 9.4vh, 86px);
-  --fs: clamp(34px, 8.6vh, 62px);
+  --tw: var(--clock-tw);
+  --th: clamp(44px, 8.6vh, 80px);
+  --fs: min(calc(var(--tw) * 0.88), calc(var(--th) * 0.70), 60px);
 }
 .tile.mid {
-  --tw: clamp(22px, 7vw, 32px);
-  --th: clamp(32px, 5.2vh, 46px);
-  --fs: clamp(18px, 4.4vh, 30px);
+  --tw: var(--date-tw);
+  --th: clamp(26px, 4.8vh, 42px);
+  --fs: min(calc(var(--tw) * 0.82), calc(var(--th) * 0.68), 28px);
 }
 .tile.colon {
-  --tw: clamp(16px, 4.6vw, 22px);
-  --th: clamp(58px, 9.4vh, 86px);
-  --fs: clamp(34px, 8.6vh, 62px);
+  --tw: var(--colon-tw);
+  --th: clamp(44px, 8.6vh, 80px);
+  --fs: min(calc(var(--tw) * 1.6), calc(var(--th) * 0.70), 60px);
 }
 .tile.sm {
-  --tw: clamp(14px, 4.2vw, 20px);
-  --th: clamp(20px, 3.2vh, 28px);
-  --fs: clamp(11px, 2.5vh, 16px);
+  --tw: clamp(12px, 3.6vw, 18px);
+  --th: clamp(18px, 2.8vh, 26px);
+  --fs: clamp(9px, 2.2vh, 14px);
 }
 
 .half {
@@ -563,16 +480,14 @@ body {
 /* Landscape / StandBy */
 @media (orientation: landscape) and (max-height: 540px) {
   .stage { perspective: 1500px; padding:
-    max(env(safe-area-inset-top, 0px), 8px)
-    max(env(safe-area-inset-right, 0px), 12px)
-    max(env(safe-area-inset-bottom, 0px), 8px)
-    max(env(safe-area-inset-left, 0px), 12px);
+    max(env(safe-area-inset-top, 0px), 10px)
+    max(env(safe-area-inset-right, 0px), 16px)
+    max(env(safe-area-inset-bottom, 0px), 10px)
+    max(env(safe-area-inset-left, 0px), 16px);
   }
-  .board-frame { max-width: 920px; width: 95%; height: 92%; }
-  .board-face { padding: 12px 14px 14px; }
   .screen {
     display: grid;
-    grid-template-columns: 1.28fr 0.92fr;
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr);
     grid-template-rows: auto auto auto 1fr auto;
     grid-template-areas:
       "header header"
@@ -580,44 +495,30 @@ body {
       "clock  cal"
       "info   cal"
       "deps   ctrl";
-    gap: 6px 16px;
-    padding: 8px 12px 8px;
+    gap: 4px 14px;
+    padding: 0;
+    overflow: visible;
   }
   .header { grid-area: header; }
   .rule { grid-area: rule; }
   .row.clock { grid-area: clock; justify-content: flex-start; }
-  .info { grid-area: info; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-  .calendar-wrap { grid-area: cal; }
-  .departures { grid-area: deps; }
+  .info { grid-area: info; display: flex; flex-direction: column; gap: 4px; align-items: stretch; width: 100%; min-width: 0; }
+  .calendar-wrap { grid-area: cal; min-width: 0; }
+  .departures { grid-area: deps; min-width: 0; }
   .controls { grid-area: ctrl; align-self: end; justify-content: flex-end; }
   .tile.clock, .tile.colon {
-    --th: clamp(52px, 28vh, 78px);
-    --fs: clamp(32px, 22vh, 56px);
+    --th: clamp(36px, 24vh, 68px);
   }
-  .tile.clock { --tw: clamp(34px, 6.4vw, 52px); }
+  .tile.mid {
+    --th: clamp(22px, 13vh, 34px);
+  }
   .section-label { display: none; }
-}
-
-@media (min-width: 700px) and (min-height: 700px) {
-  .board-3d { max-width: 430px; max-height: 860px; }
 }
 </style>
 </head>
 <body>
   <div class="stage" id="stage">
-    <div class="board-frame"><div class="board-3d" id="board">
-      <div class="board-shadow" id="shadow"></div>
-      <div class="side side-back"></div>
-      <div class="side side-top"></div>
-      <div class="side side-bottom"></div>
-      <div class="side side-left"></div>
-      <div class="side side-right"></div>
-      <div class="board-face">
-        <span class="rivet tl"></span>
-        <span class="rivet tr"></span>
-        <span class="rivet bl"></span>
-        <span class="rivet br"></span>
-        <div class="glint" id="glint"></div>
+    <div class="board-3d" id="board">
         <div class="screen">
           <header class="header">
             <h1>SALIDAS</h1>
@@ -644,8 +545,6 @@ body {
             <button type="button" class="btn primary" id="btnActivar">PULSA PARA ACTIVAR</button>
           </div>
         </div>
-      </div>
-    </div>
     </div>
   </div>
 <script>
@@ -654,7 +553,25 @@ body {
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(function (reg) {
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
+        reg.addEventListener("updatefound", function () {
+          var sw = reg.installing;
+          if (!sw) return;
+          sw.addEventListener("statechange", function () {
+            if (sw.state === "installed" && navigator.serviceWorker.controller) {
+              sw.postMessage({ type: "SKIP_WAITING" });
+            }
+          });
+        });
+      }).catch(function () {});
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (window.__salidasReloading) return;
+      window.__salidasReloading = true;
+      window.location.reload();
     });
   }
 
@@ -669,7 +586,7 @@ body {
   var ALPHA_ALL = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-·.";
 
   var FLIP_MS = 80;
-  var REST_X = 12;
+  var REST_X = 7;
   var TILT_MAX = 11;
 
   /* ---------- Madrid clock parts ---------- */
@@ -1044,8 +961,6 @@ body {
 
   /* ---------- 3D parallax tilt ---------- */
   var board = document.getElementById("board");
-  var shadow = document.getElementById("shadow");
-  var glint = document.getElementById("glint");
   var stage = document.getElementById("stage");
 
   var gyroOn = false;
@@ -1116,11 +1031,6 @@ body {
     var rx = REST_X + curX;
     var ry = curY;
     board.style.transform = "rotateX(" + rx.toFixed(3) + "deg) rotateY(" + ry.toFixed(3) + "deg)";
-    shadow.style.transform =
-      "translateZ(-70px) translateY(" + (28 + curX * 0.8) + "px) translateX(" + (curY * 1.2) + "px)";
-    glint.style.background =
-      "linear-gradient(" + (118 + curY * 2.2) + "deg, rgba(255,255,255," +
-      (0.12 + curY * 0.004).toFixed(3) + ") 0%, rgba(255,255,255,0.02) 22%, transparent 50%)";
     requestAnimationFrame(tiltLoop);
   }
   requestAnimationFrame(tiltLoop);
