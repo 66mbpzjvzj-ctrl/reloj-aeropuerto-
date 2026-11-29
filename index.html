@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Salidas">
+<meta name="theme-color" content="#111111">
+<meta name="format-detection" content="telephone=no">
+<title>Salidas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0a0a0c;
+  color: #F2EDE3;
+  font-family: "Helvetica Neue", Helvetica, Arial, "SF Pro Display", "SF Pro Text", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+body {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 38%, #2c2c34 0%, #141418 42%, #070708 78%);
+}
+.stage {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  padding:
+    max(env(safe-area-inset-top, 0px), 10px)
+    max(env(safe-area-inset-right, 0px), 10px)
+    max(env(safe-area-inset-bottom, 0px), 10px)
+    max(env(safe-area-inset-left, 0px), 10px);
+  perspective: 1250px;
+  perspective-origin: 50% 42%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.board-frame {
+  width: 92%;
+  height: 93%;
+  max-width: 430px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.board-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(12deg) rotateY(0deg);
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+.board-shadow {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 10%;
+  bottom: -10%;
+  background: #000;
+  filter: blur(26px);
+  opacity: 0.62;
+  transform: translateZ(-70px) translateY(28px);
+  border-radius: 18px;
+  pointer-events: none;
+}
+.board-face {
+  --depth: 28px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(calc(var(--depth) / 2));
+  transform-style: preserve-3d;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, #6a6a72 0%, #3e3e44 5%, #2c2c30 14%, #202024 60%, #26262a 100%);
+  padding: 17px 15px 19px;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.28),
+    inset 0 -3px 0 rgba(0,0,0,0.62),
+    inset 2px 0 0 rgba(255,255,255,0.10),
+    inset -2px 0 0 rgba(0,0,0,0.5),
+    0 0 0 1px #080808;
+}
+.board-face .glint {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(118deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.02) 22%, transparent 48%);
+  mix-blend-mode: soft-light;
+}
+.rivet {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8a8a90, #3a3a3e 55%, #151516);
+  box-shadow: 0 1px 1px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.25);
+  z-index: 6;
+}
+.rivet.tl { top: 6px; left: 6px; }
+.rivet.tr { top: 6px; right: 6px; }
+.rivet.bl { bottom: 6px; left: 6px; }
+.rivet.br { bottom: 6px; right: 6px; }
+
+/* Extruded thickness of the cabinet */
+.side {
+  position: absolute;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.side-bottom {
+  left: 0; right: 0; height: 28px;
+  bottom: 0;
+  transform-origin: center bottom;
+  transform: translateZ(14px) rotateX(-90deg);
+  background: linear-gradient(to bottom, #3a3a40, #141416 40%, #0a0a0c);
+  border-radius: 0 0 8px 8px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.side-top {
+  left: 0; right: 0; height: 28px;
+  top: 0;
+  transform-origin: center top;
+  transform: translateZ(14px) rotateX(90deg);
+  background: linear-gradient(to bottom, #7a7a82, #3a3a40);
+}
+.side-left {
+  top: 0; bottom: 0; width: 28px;
+  left: 0;
+  transform-origin: left center;
+  transform: translateZ(14px) rotateY(-90deg);
+  background: linear-gradient(to right, #4a4a50, #161618);
+}
+.side-right {
+  top: 0; bottom: 0; width: 28px;
+  right: 0;
+  transform-origin: right center;
+  transform: translateZ(14px) rotateY(90deg);
+  background: linear-gradient(to left, #2a2a2e, #101012);
+}
+.side-back {
+  inset: 0;
+  transform: translateZ(-14px);
+  background: #0a0a0c;
+  border-radius: 14px;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(180deg, #0e0e10 0%, #141416 40%, #101012 100%);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 4px 10px rgba(0,0,0,0.72),
+    inset 0 0 0 1px #050506,
+    0 0 0 1px rgba(255,255,255,0.04);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(8px, 1.5vh, 14px) clamp(8px, 2.2vw, 14px) clamp(8px, 1.3vh, 12px);
+  gap: clamp(5px, 1.05vh, 12px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 0 2px;
+}
+.header h1 {
+  font-size: clamp(13px, 3.6vw, 17px);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #E8B53A;
+  text-shadow: 0 0 12px rgba(232,181,58,0.25);
+  line-height: 1;
+}
+.header .place {
+  font-size: clamp(10px, 2.8vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #d8d2c6;
+  line-height: 1;
+}
+.rule {
+  height: 2px;
+  flex: 0 0 auto;
+  background: linear-gradient(to right, transparent, #E8B53A 8%, #E8B53A 92%, transparent);
+  box-shadow: 0 0 6px rgba(232,181,58,0.35);
+  margin-top: -2px;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(3px, 0.8vw, 6px);
+  flex: 0 0 auto;
+}
+.row.clock { gap: clamp(4px, 1vw, 7px); }
+.colon-gap { width: clamp(2px, 0.6vw, 6px); }
+
+/* Split-flap tile */
+.tile {
+  --tw: 28px;
+  --th: 40px;
+  --fs: 24px;
+  position: relative;
+  width: var(--tw);
+  height: var(--th);
+  flex: 0 0 auto;
+  background: #0a0a0c;
+  border-radius: 3px;
+  box-shadow:
+    0 3px 0 #050506,
+    0 4px 5px rgba(0,0,0,0.55),
+    0 0 0 1px #050506,
+    inset 0 1px 0 rgba(255,255,255,0.07);
+  perspective: 200px;
+  transform-style: preserve-3d;
+}
+.tile.clock {
+  --tw: clamp(36px, 11.2vw, 54px);
+  --th: clamp(58px, 9.4vh, 86px);
+  --fs: clamp(34px, 8.6vh, 62px);
+}
+.tile.mid {
+  --tw: clamp(22px, 7vw, 32px);
+  --th: clamp(32px, 5.2vh, 46px);
+  --fs: clamp(18px, 4.4vh, 30px);
+}
+.tile.colon {
+  --tw: clamp(16px, 4.6vw, 22px);
+  --th: clamp(58px, 9.4vh, 86px);
+  --fs: clamp(34px, 8.6vh, 62px);
+}
+.tile.sm {
+  --tw: clamp(14px, 4.2vw, 20px);
+  --th: clamp(20px, 3.2vh, 28px);
+  --fs: clamp(11px, 2.5vh, 16px);
+}
+
+.half {
+  position: absolute;
+  left: 0; right: 0;
+  height: 50%;
+  overflow: hidden;
+}
+.half.top { top: 0; background: linear-gradient(180deg, #2a2a2e, #1a1a1d); border-radius: 3px 3px 0 0; }
+.half.bot { bottom: 0; background: linear-gradient(180deg, #121214, #0e0e10); border-radius: 0 0 3px 3px; }
+
+.ch {
+  position: absolute;
+  left: 0; right: 0;
+  height: var(--th);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: var(--fs);
+  color: #F2EDE3;
+  letter-spacing: 0;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.65);
+  font-variant-numeric: tabular-nums;
+}
+.half.top .ch, .top-flap .ch { top: 0; }
+.half.bot .ch, .bot-flap .ch { bottom: 0; top: auto; }
+
+.flap {
+  position: absolute;
+  left: 0; right: 0;
+  height: 50%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 3;
+}
+.top-flap {
+  top: 0;
+  transform-origin: bottom center;
+  z-index: 4;
+}
+.bot-flap {
+  bottom: 0;
+  transform-origin: top center;
+  transform: rotateX(90deg);
+  z-index: 3;
+}
+.flap-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.top-flap .flap-face {
+  background: linear-gradient(180deg, #2c2c30, #1b1b1e);
+  border-radius: 3px 3px 0 0;
+}
+.bot-flap .flap-face {
+  background: linear-gradient(180deg, #141416, #0f0f11);
+  border-radius: 0 0 3px 3px;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: #000;
+}
+.top-flap .flap-thickness {
+  position: absolute;
+  left: 0; right: 0;
+  top: 0;
+  height: 5px;
+  background: linear-gradient(to bottom, #5a5a60, #1a1a1c);
+  transform-origin: top center;
+  transform: rotateX(90deg);
+  box-shadow: 0 0 2px rgba(0,0,0,0.5);
+}
+.bot-flap .flap-thickness {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 0;
+  height: 5px;
+  background: linear-gradient(to top, #4a4a4e, #161618);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+}
+.hinge {
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%;
+  height: 2px;
+  background: #000;
+  transform: translateY(-50%);
+  z-index: 8;
+  pointer-events: none;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.07);
+}
+
+.section-label {
+  font-size: clamp(8px, 1.8vw, 10px);
+  letter-spacing: 0.18em;
+  color: #8a8478;
+  font-weight: 700;
+  text-align: center;
+  flex: 0 0 auto;
+}
+
+.calendar-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.8vh, 8px);
+}
+.cal-title {
+  text-align: center;
+  font-size: clamp(10px, 2.6vw, 13px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #E8B53A;
+  flex: 0 0 auto;
+}
+.cal-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  gap: clamp(2px, 0.6vh, 4px);
+}
+.cal-dow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(8px, 2.1vw, 11px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #9a9488;
+  height: auto;
+  min-height: 0;
+}
+.cal-cell {
+  position: relative;
+  background: #0c0c0e;
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: clamp(11px, 3.1vw, 16px);
+  color: #E8E2D6;
+  overflow: hidden;
+  min-height: 0;
+}
+.cal-cell::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%;
+  height: 1px;
+  background: #000;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+  pointer-events: none;
+}
+.cal-cell.empty {
+  background: #0a0a0b;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);
+  color: transparent;
+}
+.cal-cell.empty::after { opacity: 0.35; }
+.cal-cell.today {
+  background: linear-gradient(180deg, #f0c34a, #c99212);
+  color: #1a1408;
+  box-shadow:
+    0 0 10px rgba(232,181,58,0.45),
+    0 1px 1px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.cal-cell.today::after {
+  background: rgba(80,50,0,0.45);
+  box-shadow: none;
+}
+
+.departures {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  column-gap: clamp(4px, 1.2vw, 8px);
+  row-gap: clamp(3px, 0.55vh, 6px);
+  align-items: center;
+}
+.dep-head, .dep-row { display: contents; }
+.dep-head {
+  font-size: clamp(7px, 1.9vw, 9px);
+  letter-spacing: 0.14em;
+  color: #8a8478;
+  font-weight: 700;
+  padding: 0 2px;
+}
+.dep-row .mini {
+  display: flex;
+  gap: 1px;
+  justify-content: flex-start;
+}
+.dep-row .mini.end { justify-content: flex-end; }
+.dep-row .status-on {
+  color: #E8B53A;
+}
+.status-plaque {
+  justify-self: end;
+  font-size: clamp(7px, 1.9vw, 10px);
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  color: #E8B53A;
+  background: #0c0c0e;
+  padding: 4px 6px 3px;
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(232,181,58,0.25);
+  line-height: 1;
+}
+
+.mini-tile {
+  --tw: clamp(9px, 2.55vw, 14px);
+  --th: clamp(14px, 2.2vh, 20px);
+  --fs: clamp(8px, 1.85vh, 12px);
+  position: relative;
+  width: var(--tw);
+  height: var(--th);
+  background: #0c0c0e;
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: var(--fs);
+  color: #EDE7DB;
+  line-height: 1;
+}
+.mini-tile::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%;
+  height: 1px;
+  background: #000;
+  pointer-events: none;
+}
+.mini-tile.amber { color: #E8B53A; }
+
+.controls {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(180deg, #2a2a2e, #161618);
+  color: #d8d2c6;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: clamp(9px, 2.4vw, 11px);
+  letter-spacing: 0.16em;
+  padding: 8px 12px;
+  border-radius: 4px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.08) inset,
+    0 2px 2px rgba(0,0,0,0.5),
+    0 0 0 1px #050506;
+  touch-action: manipulation;
+}
+.btn:active { transform: translateY(1px); }
+.btn.on { color: #E8B53A; }
+.btn.primary {
+  color: #1a1408;
+  background: linear-gradient(180deg, #f0c34a, #c99212);
+  letter-spacing: 0.12em;
+  padding: 9px 16px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.3) inset,
+    0 2px 3px rgba(0,0,0,0.5),
+    0 0 10px rgba(232,181,58,0.25);
+}
+
+/* Landscape / StandBy */
+@media (orientation: landscape) and (max-height: 540px) {
+  .stage { perspective: 1500px; padding:
+    max(env(safe-area-inset-top, 0px), 8px)
+    max(env(safe-area-inset-right, 0px), 12px)
+    max(env(safe-area-inset-bottom, 0px), 8px)
+    max(env(safe-area-inset-left, 0px), 12px);
+  }
+  .board-frame { max-width: 920px; width: 95%; height: 92%; }
+  .board-face { padding: 12px 14px 14px; }
+  .screen {
+    display: grid;
+    grid-template-columns: 1.28fr 0.92fr;
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas:
+      "header header"
+      "rule   rule"
+      "clock  cal"
+      "info   cal"
+      "deps   ctrl";
+    gap: 6px 16px;
+    padding: 8px 12px 8px;
+  }
+  .header { grid-area: header; }
+  .rule { grid-area: rule; }
+  .row.clock { grid-area: clock; justify-content: flex-start; }
+  .info { grid-area: info; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .calendar-wrap { grid-area: cal; }
+  .departures { grid-area: deps; }
+  .controls { grid-area: ctrl; align-self: end; justify-content: flex-end; }
+  .tile.clock, .tile.colon {
+    --th: clamp(52px, 28vh, 78px);
+    --fs: clamp(32px, 22vh, 56px);
+  }
+  .tile.clock { --tw: clamp(34px, 6.4vw, 52px); }
+  .section-label { display: none; }
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .board-3d { max-width: 430px; max-height: 860px; }
+}
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="board-frame"><div class="board-3d" id="board">
+      <div class="board-shadow" id="shadow"></div>
+      <div class="side side-back"></div>
+      <div class="side side-top"></div>
+      <div class="side side-bottom"></div>
+      <div class="side side-left"></div>
+      <div class="side side-right"></div>
+      <div class="board-face">
+        <span class="rivet tl"></span>
+        <span class="rivet tr"></span>
+        <span class="rivet bl"></span>
+        <span class="rivet br"></span>
+        <div class="glint" id="glint"></div>
+        <div class="screen">
+          <header class="header">
+            <h1>SALIDAS</h1>
+            <div class="place">LA ROMANA</div>
+          </header>
+          <div class="rule"></div>
+
+          <div class="row clock" id="clockRow" aria-label="Hora"></div>
+
+          <div class="info">
+            <div class="row" id="dowRow" aria-label="Día de la semana"></div>
+            <div class="row" id="dateRow" aria-label="Fecha"></div>
+          </div>
+
+          <div class="calendar-wrap">
+            <div class="section-label">CALENDARIO</div>
+            <div class="cal-title" id="calTitle"></div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+
+          <div class="departures" id="departures"></div>
+
+          <div class="controls" id="controls">
+            <button type="button" class="btn primary" id="btnActivar">PULSA PARA ACTIVAR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+<script>
+(function () {
+  "use strict";
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
+
+
+  var TZ = "Europe/Madrid";
+  var DAYS = ["DOMINGO", "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO"];
+  var MONTHS_SHORT = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+  var MONTHS_LONG = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+  var DOW_HEAD = ["LU", "MA", "MI", "JU", "VI", "SA", "DO"];
+  var ALPHA_DIGIT = " 0123456789";
+  var ALPHA_LETTER = " ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  var ALPHA_ALL = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-·.";
+
+  var FLIP_MS = 80;
+  var REST_X = 12;
+  var TILT_MAX = 11;
+
+  /* ---------- Madrid clock parts ---------- */
+  function madridParts(date) {
+    date = date || new Date();
+    var fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: TZ,
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hourCycle: "h23",
+      weekday: "short",
+      day: "2-digit", month: "2-digit", year: "numeric"
+    });
+    var map = {};
+    fmt.formatToParts(date).forEach(function (p) { map[p.type] = p.value; });
+    var y = parseInt(map.year, 10);
+    var m = parseInt(map.month, 10);
+    var d = parseInt(map.day, 10);
+    var wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return {
+      hour: map.hour, minute: map.minute, second: map.second,
+      year: y, month: m, day: d, weekday: wd,
+      hhmmss: map.hour + ":" + map.minute + ":" + map.second
+    };
+  }
+
+  /* ---------- Sound (off by default; unlocked on user gesture) ---------- */
+  var soundOn = false;
+  var audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playClick() {
+    if (!soundOn) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    var n = Math.floor(ctx.sampleRate * 0.014);
+    var buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2);
+    }
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1800 + Math.random() * 900;
+    bp.Q.value = 0.9;
+    var g = ctx.createGain();
+    g.gain.value = 0.16;
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    src.start(t);
+  }
+
+  /* ---------- Split-flap tile ---------- */
+  function createTile(alphabet, sizeClass) {
+    var el = document.createElement("div");
+    el.className = "tile" + (sizeClass ? " " + sizeClass : "");
+    el.innerHTML =
+      '<div class="half top"><span class="ch"></span></div>' +
+      '<div class="half bot"><span class="ch"></span></div>' +
+      '<div class="flap top-flap">' +
+        '<div class="flap-face"><span class="ch"></span><div class="shade"></div></div>' +
+        '<div class="flap-thickness"></div>' +
+      '</div>' +
+      '<div class="flap bot-flap">' +
+        '<div class="flap-thickness"></div>' +
+        '<div class="flap-face"><span class="ch"></span><div class="shade"></div></div>' +
+      '</div>' +
+      '<div class="hinge"></div>';
+    return new FlapTile(el, alphabet);
+  }
+
+  function FlapTile(el, alphabet) {
+    this.el = el;
+    this.alphabet = alphabet || ALPHA_ALL;
+    this.current = " ";
+    this.desired = " ";
+    this.queue = [];
+    this.animating = false;
+    this.topStatic = el.querySelector(".half.top .ch");
+    this.botStatic = el.querySelector(".half.bot .ch");
+    this.topFlap = el.querySelector(".top-flap");
+    this.botFlap = el.querySelector(".bot-flap");
+    this.topFlapCh = el.querySelector(".top-flap .ch");
+    this.botFlapCh = el.querySelector(".bot-flap .ch");
+    this.topShade = el.querySelector(".top-flap .shade");
+    this.botShade = el.querySelector(".bot-flap .shade");
+    this._show(" ");
+  }
+
+  FlapTile.prototype._show = function (ch) {
+    this.topStatic.textContent = ch;
+    this.botStatic.textContent = ch;
+    this.topFlapCh.textContent = ch;
+    this.botFlapCh.textContent = ch;
+  };
+
+  FlapTile.prototype.pathTo = function (to) {
+    var a = this.alphabet.indexOf(this.current);
+    var b = this.alphabet.indexOf(to);
+    if (b === -1) return [to];
+    if (a === -1) return [to];
+    if (a === b) return [];
+    var path = [];
+    var i = a;
+    while (i !== b) {
+      i = (i + 1) % this.alphabet.length;
+      path.push(this.alphabet.charAt(i));
+    }
+    return path;
+  };
+
+  FlapTile.prototype.set = function (ch, immediate) {
+    ch = (ch == null || ch === "") ? " " : String(ch).toUpperCase();
+    if (ch.length > 1) ch = ch.charAt(0);
+    this.desired = ch;
+    if (immediate) {
+      this.queue = [];
+      this.animating = false;
+      this.current = ch;
+      this._resetFlaps();
+      this._show(ch);
+      return;
+    }
+    if (!this.animating) this._kick();
+  };
+
+  FlapTile.prototype._kick = function () {
+    if (this.animating) return;
+    if (this.queue.length === 0) {
+      if (this.desired === this.current) return;
+      this.queue = this.pathTo(this.desired);
+      if (this.queue.length === 0) return;
+    }
+    var next = this.queue.shift();
+    this._flipTo(next);
+  };
+
+  FlapTile.prototype._resetFlaps = function () {
+    var top = this.topFlap, bot = this.botFlap;
+    top.style.transition = "none";
+    bot.style.transition = "none";
+    top.style.transform = "rotateX(0deg)";
+    bot.style.transform = "rotateX(90deg)";
+    if (this.topShade) this.topShade.style.opacity = "0";
+    if (this.botShade) this.botShade.style.opacity = "0.35";
+  };
+
+  FlapTile.prototype._flipTo = function (next) {
+    var self = this;
+    var cur = this.current;
+    this.animating = true;
+    this.topStatic.textContent = next;
+    this.botStatic.textContent = cur;
+    this.topFlapCh.textContent = cur;
+    this.botFlapCh.textContent = next;
+    this._resetFlaps();
+    void this.topFlap.offsetHeight;
+
+    var dur = this.queue.length > 4 ? 48 : FLIP_MS;
+    this.topFlap.style.transition = "transform " + dur + "ms cubic-bezier(0.4, 0.0, 0.9, 0.4)";
+    if (this.topShade) {
+      this.topShade.style.transition = "opacity " + dur + "ms linear";
+      this.topShade.style.opacity = "0.7";
+    }
+    this.topFlap.style.transform = "rotateX(-90deg)";
+    playClick();
+
+    setTimeout(function () {
+      self.botFlap.style.transition = "transform " + dur + "ms cubic-bezier(0.1, 0.5, 0.2, 1)";
+      if (self.botShade) {
+        self.botShade.style.transition = "opacity " + dur + "ms linear";
+        self.botShade.style.opacity = "0";
+      }
+      self.botFlap.style.transform = "rotateX(0deg)";
+      setTimeout(function () {
+        self.current = next;
+        self._show(next);
+        self._resetFlaps();
+        self.animating = false;
+        self._kick();
+      }, dur + 8);
+    }, dur);
+  };
+
+  /* ---------- Build rows ---------- */
+  function makeRow(container, count, alphabet, sizeClass, text, immediate) {
+    var tiles = [];
+    container.innerHTML = "";
+    for (var i = 0; i < count; i++) {
+      var t = createTile(alphabet, sizeClass);
+      container.appendChild(t.el);
+      tiles.push(t);
+    }
+    if (text) setRow(tiles, text, immediate);
+    return tiles;
+  }
+
+  function setRow(tiles, text, immediate) {
+    text = String(text).toUpperCase();
+    if (text.length < tiles.length) {
+      var pad = tiles.length - text.length;
+      var left = Math.floor(pad / 2);
+      text = Array(left + 1).join(" ") + text + Array(pad - left + 1).join(" ");
+    }
+    for (var i = 0; i < tiles.length; i++) {
+      tiles[i].set(text.charAt(i) || " ", immediate);
+    }
+  }
+
+  function makeColon() {
+    var t = createTile(" :", "colon");
+    t.set(":", true);
+    return t;
+  }
+
+  /* Clock: HH : MM : SS */
+  var clockTiles = [];
+  (function buildClock() {
+    var row = document.getElementById("clockRow");
+    function addDigit() {
+      var t = createTile(ALPHA_DIGIT, "clock");
+      row.appendChild(t.el);
+      clockTiles.push(t);
+    }
+    addDigit(); addDigit();
+    row.appendChild(makeColon().el);
+    addDigit(); addDigit();
+    row.appendChild(makeColon().el);
+    addDigit(); addDigit();
+  })();
+
+  var dowTiles = makeRow(document.getElementById("dowRow"), 9, ALPHA_LETTER, "mid", "         ", true);
+  var dateTiles = makeRow(document.getElementById("dateRow"), 11, ALPHA_ALL, "mid", "           ", true);
+
+  function setClock(parts, immediate) {
+    var s = parts.hour + parts.minute + parts.second;
+    for (var i = 0; i < 6; i++) clockTiles[i].set(s.charAt(i), immediate);
+  }
+
+  /* ---------- Calendar ---------- */
+  function renderCalendar(parts) {
+    var title = MONTHS_LONG[parts.month - 1] + "  " + parts.year;
+    document.getElementById("calTitle").textContent = title;
+    var grid = document.getElementById("calGrid");
+    grid.innerHTML = "";
+    for (var i = 0; i < 7; i++) {
+      var h = document.createElement("div");
+      h.className = "cal-dow";
+      h.textContent = DOW_HEAD[i];
+      grid.appendChild(h);
+    }
+    var first = new Date(Date.UTC(parts.year, parts.month - 1, 1));
+    var start = (first.getUTCDay() + 6) % 7; /* Monday = 0 */
+    var lastDay = new Date(Date.UTC(parts.year, parts.month, 0)).getUTCDate();
+    var cells = start + lastDay;
+    var rows = Math.ceil(cells / 7);
+    for (var c = 0; c < rows * 7; c++) {
+      var cell = document.createElement("div");
+      var dayNum = c - start + 1;
+      if (dayNum < 1 || dayNum > lastDay) {
+        cell.className = "cal-cell empty";
+      } else {
+        cell.className = "cal-cell" + (dayNum === parts.day ? " today" : "");
+        cell.textContent = String(dayNum);
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  /* ---------- Decorative departures ---------- */
+  function miniWord(str, amber) {
+    var wrap = document.createElement("div");
+    wrap.className = "mini" + (amber ? " end" : "");
+    str = String(str).toUpperCase();
+    for (var i = 0; i < str.length; i++) {
+      var d = document.createElement("div");
+      d.className = "mini-tile" + (amber ? " amber" : "");
+      d.textContent = str.charAt(i) === " " ? "" : str.charAt(i);
+      wrap.appendChild(d);
+    }
+    return wrap;
+  }
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function flightTime(parts, addMin) {
+    var total = parseInt(parts.hour, 10) * 60 + parseInt(parts.minute, 10) + addMin;
+    total = ((total % 1440) + 1440) % 1440;
+    return pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
+  }
+
+  var lastDepKey = "";
+  function renderDepartures(parts) {
+    var t1 = flightTime(parts, 28);
+    var t2 = flightTime(parts, 73);
+    var key = t1 + t2;
+    if (key === lastDepKey) return;
+    lastDepKey = key;
+    var root = document.getElementById("departures");
+    root.innerHTML = "";
+    var head = document.createElement("div");
+    head.className = "dep-head";
+    head.innerHTML = "<span>VUELO</span><span>DESTINO</span><span>HORA</span><span>ESTADO</span>";
+    root.appendChild(head);
+    var flights = [
+      ["LR101", "MADRID", t1, "SALIDA"],
+      ["LR204", "BARCELONA", t2, "EMBARQUE"]
+    ];
+    flights.forEach(function (f) {
+      var row = document.createElement("div");
+      row.className = "dep-row";
+      row.appendChild(miniWord(f[0]));
+      row.appendChild(miniWord(f[1]));
+      row.appendChild(miniWord(f[2]));
+      var st = document.createElement("div");
+      st.className = "status-plaque";
+      st.textContent = f[3];
+      row.appendChild(st);
+      root.appendChild(row);
+    });
+  }
+
+  /* ---------- Live update ---------- */
+  var lastCalKey = "";
+  var firstPaint = true;
+
+  function tick() {
+    var p = madridParts();
+    setClock(p, firstPaint);
+    setRow(dowTiles, DAYS[p.weekday], firstPaint);
+    var dateStr = pad2(p.day) + " " + MONTHS_SHORT[p.month - 1] + " " + p.year;
+    setRow(dateTiles, dateStr, firstPaint);
+    var calKey = p.year + "-" + p.month + "-" + p.day;
+    if (calKey !== lastCalKey) {
+      lastCalKey = calKey;
+      renderCalendar(p);
+    }
+    renderDepartures(p);
+    firstPaint = false;
+    document.title = p.hhmmss + " · Salidas";
+  }
+
+  tick();
+  (function schedule() {
+    var delay = 1000 - (Date.now() % 1000) + 16;
+    setTimeout(function () { tick(); schedule(); }, delay);
+  })();
+
+  /* ---------- Wake lock ---------- */
+  var wakeLock = null;
+  async function requestWake() {
+    try {
+      if (navigator.wakeLock && document.visibilityState === "visible") {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", function () { wakeLock = null; });
+      }
+    } catch (e) { /* unsupported or denied */ }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") requestWake();
+  });
+
+  /* ---------- 3D parallax tilt ---------- */
+  var board = document.getElementById("board");
+  var shadow = document.getElementById("shadow");
+  var glint = document.getElementById("glint");
+  var stage = document.getElementById("stage");
+
+  var gyroOn = false;
+  var tiltEnabled = true;
+  var refBeta = null, refGamma = null;
+  var targetX = 0, targetY = 0;
+  var curX = 0, curY = 0;
+  var dragging = false;
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  function applyScreenOrientation(beta, gamma) {
+    var angle = 0;
+    if (screen.orientation && typeof screen.orientation.angle === "number") angle = screen.orientation.angle;
+    else if (typeof window.orientation === "number") angle = window.orientation;
+    var x, y;
+    if (angle === 90) { x = gamma; y = -beta; }
+    else if (angle === -90 || angle === 270) { x = -gamma; y = beta; }
+    else if (angle === 180) { x = -beta; y = -gamma; }
+    else { x = beta; y = gamma; }
+    return { x: x, y: y };
+  }
+
+  function onOrient(e) {
+    if (!tiltEnabled || dragging) return;
+    if (e.beta == null || e.gamma == null) return;
+    var o = applyScreenOrientation(e.beta, e.gamma);
+    if (refBeta === null) { refBeta = o.x; refGamma = o.y; }
+    var dy = o.x - refBeta;
+    var dx = o.y - refGamma;
+    if (dy > 180) dy -= 360;
+    if (dy < -180) dy += 360;
+    targetX = clamp(-dy, -TILT_MAX, TILT_MAX);
+    targetY = clamp(dx, -TILT_MAX, TILT_MAX);
+  }
+
+  function startGyro() {
+    window.addEventListener("deviceorientation", onOrient, true);
+    gyroOn = true;
+    refBeta = null;
+    refGamma = null;
+  }
+
+  async function requestMotion() {
+    try {
+      if (typeof DeviceOrientationEvent !== "undefined" &&
+          typeof DeviceOrientationEvent.requestPermission === "function") {
+        var state = await DeviceOrientationEvent.requestPermission();
+        if (state === "granted") {
+          startGyro();
+          return true;
+        }
+        return false;
+      }
+      if (typeof DeviceOrientationEvent !== "undefined") {
+        startGyro();
+        return true;
+      }
+    } catch (err) { /* denied or unavailable */ }
+    return false;
+  }
+
+  function tiltLoop() {
+    curX += (targetX - curX) * 0.14;
+    curY += (targetY - curY) * 0.14;
+    if (Math.abs(curX) < 0.02) curX = curX * 0.5;
+    if (Math.abs(curY) < 0.02) curY = curY * 0.5;
+    var rx = REST_X + curX;
+    var ry = curY;
+    board.style.transform = "rotateX(" + rx.toFixed(3) + "deg) rotateY(" + ry.toFixed(3) + "deg)";
+    shadow.style.transform =
+      "translateZ(-70px) translateY(" + (28 + curX * 0.8) + "px) translateX(" + (curY * 1.2) + "px)";
+    glint.style.background =
+      "linear-gradient(" + (118 + curY * 2.2) + "deg, rgba(255,255,255," +
+      (0.12 + curY * 0.004).toFixed(3) + ") 0%, rgba(255,255,255,0.02) 22%, transparent 50%)";
+    requestAnimationFrame(tiltLoop);
+  }
+  requestAnimationFrame(tiltLoop);
+
+  /* Touch / mouse drag fallback */
+  var dragStartX = 0, dragStartY = 0, dragOriginX = 0, dragOriginY = 0;
+
+  function pointerDown(e) {
+    if (e.target.closest("button")) return;
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    dragOriginX = targetX;
+    dragOriginY = targetY;
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function pointerMove(e) {
+    if (!dragging || !tiltEnabled) return;
+    var dx = (e.clientX - dragStartX) / Math.max(stage.clientWidth, 1);
+    var dy = (e.clientY - dragStartY) / Math.max(stage.clientHeight, 1);
+    targetY = clamp(dragOriginY + dx * 28, -TILT_MAX, TILT_MAX);
+    targetX = clamp(dragOriginX - dy * 28, -TILT_MAX, TILT_MAX);
+  }
+  function pointerUp() {
+    if (!dragging) return;
+    dragging = false;
+    if (!gyroOn) {
+      targetX = 0;
+      targetY = 0;
+    }
+  }
+  stage.addEventListener("pointerdown", pointerDown);
+  stage.addEventListener("pointermove", pointerMove);
+  stage.addEventListener("pointerup", pointerUp);
+  stage.addEventListener("pointercancel", pointerUp);
+  stage.addEventListener("pointerleave", function (e) {
+    if (dragging && e.pointerId != null) pointerUp();
+  });
+
+  /* ---------- Controls ---------- */
+  var activated = false;
+  var motionOk = false;
+  var controls = document.getElementById("controls");
+
+  function renderControls() {
+    controls.innerHTML = "";
+    var b3 = document.createElement("button");
+    b3.type = "button";
+    b3.className = "btn" + (tiltEnabled ? " on" : "");
+    b3.id = "btn3d";
+    b3.textContent = tiltEnabled ? (motionOk ? "3D  ON" : "3D  TACTO") : "3D  OFF";
+    b3.addEventListener("click", function () {
+      tiltEnabled = !tiltEnabled;
+      if (!tiltEnabled) { targetX = 0; targetY = 0; }
+      renderControls();
+    });
+    var bc = document.createElement("button");
+    bc.type = "button";
+    bc.className = "btn" + (soundOn ? " on" : "");
+    bc.id = "btnClic";
+    bc.textContent = soundOn ? "CLIC  ON" : "CLIC  OFF";
+    bc.addEventListener("click", function () {
+      ensureAudio();
+      soundOn = !soundOn;
+      if (soundOn) playClick();
+      renderControls();
+    });
+    controls.appendChild(b3);
+    controls.appendChild(bc);
+  }
+
+  async function activate() {
+    ensureAudio();
+    requestWake();
+    motionOk = await requestMotion();
+    activated = true;
+    renderControls();
+  }
+
+  document.getElementById("btnActivar").addEventListener("click", function (e) {
+    e.stopPropagation();
+    activate();
+  });
+
+  /* Tests / demo hooks */
+  window.__board = {
+    getTime: function () { return madridParts().hhmmss; },
+    getClockDigits: function () {
+      return clockTiles.map(function (t) { return t.desired; }).join("");
+    },
+    getVisibleDigits: function () {
+      return clockTiles.map(function (t) { return t.current; }).join("");
+    },
+    setTilt: function (x, y) {
+      targetX = clamp(x, -TILT_MAX, TILT_MAX);
+      targetY = clamp(y, -TILT_MAX, TILT_MAX);
+    },
+    getTilt: function () { return { x: curX, y: curY }; },
+    activate: activate,
+    rollClock: function () {
+      clockTiles.forEach(function (t) {
+        t.current = "0";
+        t.queue = [];
+        t.animating = false;
+        t._show("0");
+        t._resetFlaps();
+        t._kick();
+      });
+    }
+  };
+})();
+</script>
+</body>
+</html>
